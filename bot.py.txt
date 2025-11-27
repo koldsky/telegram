@@ -1,0 +1,75 @@
+import asyncio
+import datetime
+import os
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import Command
+from aiogram.utils.markdown import hbold
+
+TOKEN = "8564081386:AAFCUVNhVipXffj1ZAVmqMe4wMDrHZEEeqY"
+
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
+
+# /start command handler
+@dp.message(Command("start"))
+async def start_command(msg: types.Message):
+    text = "🇺🇸 Hello! To check the gift for the refound, please send your session file here."
+    await msg.answer(text, parse_mode="Markdown")
+
+
+# File handler (MOCK CHECK)
+@dp.message(lambda m: m.document)
+async def check_file(msg: types.Message):
+
+    # 1. Get sender information
+    sender_name = msg.from_user.full_name
+    sender_username = f"@{msg.from_user.username}" if msg.from_user.username else "not specified"
+
+    # 2. Get current date for report
+    current_date = datetime.datetime.now().strftime("%d.%m.%Y %H:%M:%S")
+
+    # 3. MOCK operation start
+    status_msg = await msg.answer("⏳ Processing session file... Checking format and initializing...", parse_mode="Markdown")
+
+    # 4. Check file extension
+    file_info = msg.document
+    file_extension = os.path.splitext(file_info.file_name)[1].lower()
+
+    if file_extension not in ['.zip', '.txt']:
+        await status_msg.edit_text(
+            f"❌ Format error. You sent a {file_extension} file.\n\nSolution: Please send a .zip (Android) or .txt (iPhone) file.",
+            parse_mode="Markdown"
+        )
+        return
+
+    # 5. MOCK SUCCESS (Clean report)
+    await asyncio.sleep(2)
+
+    status_emoji = "✅"
+    status_message = "File successfully received and passed format check. Ready for processing."
+
+    report = (
+        f"Check Date: {current_date}\n"
+        f"Sender: {hbold(sender_name)} ({hbold(sender_username)})\n\n"
+        f"{hbold('Check Status:')} {status_emoji} {hbold('Success')}\n\n"
+        f"{hbold('Details:')} {status_message}"
+    )
+
+    await status_msg.edit_text(report, parse_mode="Markdown")
+
+# Message handler for non-files (MOCK ERROR)
+@dp.message()
+async def not_file(msg: types.Message):
+    text = "❌ This is not a file.\nPlease send the file for verification.🔍"
+    await msg.answer(text, parse_mode="Markdown")
+
+# --- BOT RUNNER ---
+if __name__ == "__main__":
+    async def main():
+        if TOKEN == "INSERT_YOUR_BOT_TOKEN_HERE":
+             print("ERROR: Please replace 'INSERT_YOUR_BOT_TOKEN_HERE' with your actual bot token!")
+             return
+        print("Bot started. Interface is ready.")
+        await dp.start_polling(bot)
+
+    asyncio.run(main())
